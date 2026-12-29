@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VideoHub — Free Video App + Telegram + Adsterra</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VideoHub" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -75,7 +82,7 @@
       </nav>
 
       <!-- Telegram CTA -->
-      <a id="headerTgBtn" href="https://t.me/your_channel_here" target="_blank" rel="noopener noreferrer"
+      <a id="headerTgBtn" href="https://t.me/Full_Linnnk" target="_blank" rel="noopener noreferrer"
          class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition shrink-0 shadow-md shadow-sky-500/20">
         <i data-lucide="send" class="w-3.5 h-3.5"></i>
         <span>Join Telegram</span>
@@ -111,6 +118,10 @@
           <button id="heroSmartlinkBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
             <i data-lucide="external-link" class="w-4 h-4"></i>
             Watch Special
+          </button>
+          <button id="installAppBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Install App
           </button>
         </div>
       </div>
@@ -298,7 +309,7 @@
         <i data-lucide="plus-square" class="w-5 h-5"></i>
         <span>Upload</span>
       </button>
-      <a id="mobTgBtn" href="https://t.me/your_channel_here" target="_blank" rel="noopener noreferrer"
+      <a id="mobTgBtn" href="https://t.me/Full_Linnnk" target="_blank" rel="noopener noreferrer"
          class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-sky-400">
         <i data-lucide="send" class="w-5 h-5"></i>
         <span>Telegram</span>
@@ -375,7 +386,7 @@
     // =========================================================================
     const DEFAULT_CONFIG = {
       appName: "VideoHub",
-      telegramUrl: "https://t.me/your_channel_here",
+      telegramUrl: "https://t.me/Full_Linnnk",
       adsterraSmartlink: "" // Yahan apna Adsterra Smart Direct Link paste karein
     };
 
@@ -514,7 +525,7 @@
       document.getElementById("headerAppName").textContent = config.appName || "VideoHub";
       const tgHref = config.telegramUrl && config.telegramUrl.startsWith("http")
         ? config.telegramUrl
-        : "https://t.me/your_channel_here";
+        : "https://t.me/Full_Linnnk";
       document.getElementById("headerTgBtn").href = tgHref;
       document.getElementById("mobTgBtn").href = tgHref;
 
@@ -828,7 +839,7 @@
       document.getElementById("saveConfigBtn").addEventListener("click", () => {
         config = {
           appName: document.getElementById("cfgAppName").value.trim() || "VideoHub",
-          telegramUrl: document.getElementById("cfgTelegram").value.trim() || "https://t.me/your_channel_here",
+          telegramUrl: document.getElementById("cfgTelegram").value.trim() || "https://t.me/Full_Linnnk",
           adsterraSmartlink: document.getElementById("cfgSmartlink").value.trim()
         };
         saveStore("vh_config_v1", config);
@@ -837,12 +848,44 @@
       });
 
       document.getElementById("copyConfigBtn").addEventListener("click", () => {
-        const snippet = `const DEFAULT_CONFIG = {\n  appName: ${JSON.stringify(document.getElementById("cfgAppName").value.trim() || "VideoHub")},\n  telegramUrl: ${JSON.stringify(document.getElementById("cfgTelegram").value.trim() || "https://t.me/your_channel_here")},\n  adsterraSmartlink: ${JSON.stringify(document.getElementById("cfgSmartlink").value.trim())}\n};`;
+        const snippet = `const DEFAULT_CONFIG = {\n  appName: ${JSON.stringify(document.getElementById("cfgAppName").value.trim() || "VideoHub")},\n  telegramUrl: ${JSON.stringify(document.getElementById("cfgTelegram").value.trim() || "https://t.me/Full_Linnnk")},\n  adsterraSmartlink: ${JSON.stringify(document.getElementById("cfgSmartlink").value.trim())}\n};`;
         copyTextFallback(snippet);
       });
     }
 
+    // PWA Service Worker & Install Prompt
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById("installAppBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.classList.remove("hidden");
+    });
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") {
+          installBtn.classList.add("hidden");
+          showToast("VideoHub install ho raha hai!");
+        }
+        deferredInstallPrompt = null;
+      });
+    }
+    window.addEventListener("appinstalled", () => {
+      if (installBtn) installBtn.classList.add("hidden");
+      showToast("VideoHub app install ho gaya!");
+    });
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
     // Init
+    if (!config.telegramUrl || config.telegramUrl.includes("your_channel_here")) {
+      config.telegramUrl = DEFAULT_CONFIG.telegramUrl;
+      saveStore("vh_config_v1", config);
+    }
     applyConfigToUI();
     renderCategories();
     renderThemePicker();
