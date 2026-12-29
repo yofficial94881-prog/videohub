@@ -156,7 +156,7 @@
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-bold text-white">Naya Video Add Karein</h2>
-            <p class="text-xs text-slate-400">Preview ke liye phone/PC se video chunein ya direct MP4 / YouTube link dalein.</p>
+            <p class="text-xs text-slate-400">Seedha phone ki file / gallery se Video aur Cover photo chunein — koi link nahi dalna hai.</p>
           </div>
         </div>
 
@@ -185,38 +185,26 @@
             </div>
           </div>
 
-          <div>
-            <label for="vidUrl" class="block text-xs font-medium text-slate-300 mb-1.5">Video URL (YouTube / Direct MP4 link)</label>
-            <input id="vidUrl" type="url" placeholder="https://www.youtube.com/watch?v=... ya https://example.com/video.mp4"
-                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <!-- Video File Picker (NO LINK) -->
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5 space-y-2.5">
+            <label for="vidFile" class="text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="film" class="w-4 h-4 text-emerald-400"></i>
+              1. Phone se Video File chunein *
+            </label>
+            <input id="vidFile" type="file" accept="video/*" required
+                   class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30 cursor-pointer" />
+            <p id="vidFileInfo" class="hidden text-[11px] text-emerald-300 font-medium"></p>
           </div>
 
-          <div>
-            <label for="vidFile" class="block text-xs font-medium text-slate-300 mb-1.5">Ya device se Video select karein (sirf local preview)</label>
-            <input id="vidFile" type="file" accept="video/*"
-                   class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer" />
-            <p class="text-[11px] text-slate-500 mt-1">Free static hosting mein badi video files seedha upload nahi hoti—YouTube unlisted, Archive.org, ya Cloudflare/Bunny link paste karna best rehta hai.</p>
-          </div>
-
-          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-semibold text-white flex items-center gap-1.5">
-                <i data-lucide="image" class="w-4 h-4 text-indigo-400"></i>
-                Video Cover / Thumbnail (YouTube jaisa)
-              </label>
-              <span class="text-[10px] text-slate-400">Optional</span>
-            </div>
-            <div>
-              <label for="vidThumbUrl" class="block text-[11px] font-medium text-slate-300 mb-1">Thumbnail Image Link (URL)</label>
-              <input id="vidThumbUrl" type="url" placeholder="https://.../cover.jpg (YouTube link par khud lag jayega)"
-                     class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
-            </div>
-            <div>
-              <label for="vidThumbFile" class="block text-[11px] font-medium text-slate-300 mb-1">Ya gallery se Cover Photo chunein</label>
-              <input id="vidThumbFile" type="file" accept="image/*"
-                     class="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-500/20 file:text-indigo-300 hover:file:bg-indigo-500/30 cursor-pointer" />
-            </div>
-            <div id="thumbPreviewWrap" class="hidden">
+          <!-- Cover Image File Picker (NO LINK) -->
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5 space-y-2.5">
+            <label for="vidThumbFile" class="text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="image" class="w-4 h-4 text-indigo-400"></i>
+              2. Phone se Cover Photo (Thumbnail) chunein
+            </label>
+            <input id="vidThumbFile" type="file" accept="image/*"
+                   class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-500/20 file:text-indigo-300 hover:file:bg-indigo-500/30 cursor-pointer" />
+            <div id="thumbPreviewWrap" class="hidden pt-1">
               <p class="text-[10px] text-slate-400 mb-1">Cover Preview:</p>
               <div class="relative aspect-video w-full max-w-xs rounded-xl overflow-hidden border border-slate-700 bg-slate-900">
                 <img id="thumbPreviewImg" src="" alt="Thumbnail preview" class="w-full h-full object-cover" />
@@ -379,7 +367,7 @@
 
           <p id="modalDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
 
-          <!-- Primary Monetization & Telegram Share Buttons -->
+          <!-- Primary Monetization & Share Buttons -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button id="modalSmartlinkBtn" type="button"
                     class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
@@ -391,6 +379,18 @@
               <i data-lucide="send" class="w-4 h-4"></i>
               <span>Share on Telegram</span>
             </a>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="modalCopyLinkBtn" type="button"
+                    class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i>
+              <span>Copy Video Link</span>
+            </button>
+            <button id="modalNativeShareBtn" type="button"
+                    class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <span>Share Link</span>
+            </button>
           </div>
 
           <!-- In-Player Adsterra Slot -->
@@ -505,7 +505,58 @@
     let selectedTheme = "indigo";
     let activeVideoId = null;
     let activeView = "home";
-    const localObjectUrls = {}; // session-only blob URLs for picked local video files
+    const localObjectUrls = {}; // active blob URLs for picked video files
+
+    // IndexedDB so phone-picked video files stay saved even after page refresh
+    const IDB_NAME = "videohub_media_db";
+    const IDB_STORE = "videos";
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbSaveVideo(id, fileBlob) {
+      try {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(fileBlob, id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+    async function idbGetVideo(id) {
+      try {
+        const db = await openMediaDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+    async function idbDeleteVideo(id) {
+      try {
+        const db = await openMediaDB();
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(id);
+      } catch (e) {}
+    }
 
     // Toast
     let toastTimer = null;
@@ -533,13 +584,19 @@
 
     function getYouTubeId(url) {
       if (!url) return null;
-      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      const m = url.match(/(?:(?:m|www)\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
       return m ? m[1] : null;
     }
 
     function getYouTubeEmbedUrl(url) {
       const id = getYouTubeId(url);
-      return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : null;
+      return id ? `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0` : null;
+    }
+
+    function getGoogleDriveEmbedUrl(url) {
+      if (!url) return null;
+      const m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]{15,})/);
+      return m ? `https://drive.google.com/file/d/${m[1]}/preview` : null;
     }
 
     function getVideoThumbnail(v) {
@@ -579,12 +636,8 @@
     function updateThumbPreview() {
       const wrap = document.getElementById("thumbPreviewWrap");
       const img = document.getElementById("thumbPreviewImg");
-      const urlVal = (document.getElementById("vidThumbUrl")?.value || "").trim();
-      const vidUrlVal = (document.getElementById("vidUrl")?.value || "").trim();
-      const ytId = getYouTubeId(vidUrlVal);
-      const src = pendingThumbDataUrl || urlVal || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
-      if (src) {
-        img.src = src;
+      if (pendingThumbDataUrl) {
+        img.src = pendingThumbDataUrl;
         wrap.classList.remove("hidden");
       } else {
         img.src = "";
@@ -677,7 +730,7 @@
 
       grid.innerHTML = filtered.map(v => {
         const bg = getThemeBg(v.theme);
-        const hasSource = Boolean(localObjectUrls[v.id] || v.url);
+        const hasSource = Boolean(localObjectUrls[v.id] || v.hasLocalFile || v.url);
         const thumbSrc = getVideoThumbnail(v);
         return `
           <article data-vid-id="${escapeHtml(v.id)}" class="vid-card card-hover cursor-pointer rounded-2xl bg-slate-900/80 border border-slate-800 overflow-hidden flex flex-col">
@@ -714,7 +767,7 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function openPlayer(id) {
+    async function openPlayer(id) {
       const v = videos.find(x => x.id === id);
       if (!v) return;
       activeVideoId = id;
@@ -724,24 +777,43 @@
       document.getElementById("modalDesc").textContent = v.description || "Telegram channel join karein aur daily naye videos dekhein.";
       document.getElementById("modalMeta").innerHTML = `<span>${escapeHtml(v.views || "New")}</span><span>•</span><span>${escapeHtml(v.duration || "01:00")}</span><span>•</span><span>${escapeHtml(v.date || "Just now")}</span>`;
 
-      // Telegram share URL
+      // Exact shareable link for this video
+      const basePageUrl = window.location.href.startsWith("http")
+        ? window.location.origin + window.location.pathname
+        : (config.telegramUrl || "https://t.me/Full_Linnnk");
+      const exactVideoLink = basePageUrl.includes("t.me/")
+        ? basePageUrl
+        : `${basePageUrl}?v=${encodeURIComponent(v.id)}`;
       const shareText = encodeURIComponent(`${v.title} — Watch here on ${config.appName}`);
-      const shareUrl = encodeURIComponent(window.location.href.startsWith("http") ? window.location.href : config.telegramUrl);
-      document.getElementById("modalTgShareBtn").href = `https://t.me/share/url?url=${shareUrl}&text=${shareText}`;
+      document.getElementById("modalTgShareBtn").href = `https://t.me/share/url?url=${encodeURIComponent(exactVideoLink)}&text=${shareText}`;
 
       // Render player
       const container = document.getElementById("playerContainer");
-      const blobSrc = localObjectUrls[v.id];
+      let blobSrc = localObjectUrls[v.id];
+      if (!blobSrc && v.hasLocalFile) {
+        const storedBlob = await idbGetVideo(v.id);
+        if (storedBlob) {
+          blobSrc = URL.createObjectURL(storedBlob);
+          localObjectUrls[v.id] = blobSrc;
+        }
+      }
       const ytEmbed = getYouTubeEmbedUrl(v.url);
+      const gdEmbed = getGoogleDriveEmbedUrl(v.url);
 
       const thumbSrc = getVideoThumbnail(v);
       const posterAttr = thumbSrc ? `poster="${escapeHtml(thumbSrc)}"` : "";
       if (blobSrc) {
         container.innerHTML = `<video src="${blobSrc}" ${posterAttr} controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>`;
+        const vidEl = container.querySelector("video");
+        if (vidEl) vidEl.play().catch(() => {});
       } else if (ytEmbed) {
-        container.innerHTML = `<iframe src="${ytEmbed}" class="w-full h-full border-0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
-      } else if (v.url && /\.(mp4|webm|ogg)(\?.*)?$/i.test(v.url)) {
+        container.innerHTML = `<iframe src="${ytEmbed}" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      } else if (gdEmbed) {
+        container.innerHTML = `<iframe src="${gdEmbed}" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      } else if (v.url && v.url.startsWith("http")) {
         container.innerHTML = `<video src="${escapeHtml(v.url)}" ${posterAttr} controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>`;
+        const vidEl = container.querySelector("video");
+        if (vidEl) vidEl.play().catch(() => {});
       } else {
         const bg = getThemeBg(v.theme);
         if (thumbSrc) {
@@ -874,8 +946,45 @@
       });
 
       document.getElementById("modalSmartlinkBtn").addEventListener("click", triggerSmartlink);
+
+      document.getElementById("modalCopyLinkBtn").addEventListener("click", () => {
+        const v = videos.find(x => x.id === activeVideoId);
+        if (!v) return;
+        const base = window.location.href.startsWith("http")
+          ? window.location.origin + window.location.pathname
+          : (config.telegramUrl || "https://t.me/Full_Linnnk");
+        const link = base.includes("t.me/") ? base : `${base}?v=${encodeURIComponent(v.id)}`;
+        copyTextFallback(link);
+        showToast("Video link copy ho gaya!");
+      });
+
+      document.getElementById("modalNativeShareBtn").addEventListener("click", async () => {
+        const v = videos.find(x => x.id === activeVideoId);
+        if (!v) return;
+        const base = window.location.href.startsWith("http")
+          ? window.location.origin + window.location.pathname
+          : (config.telegramUrl || "https://t.me/Full_Linnnk");
+        const link = base.includes("t.me/") ? base : `${base}?v=${encodeURIComponent(v.id)}`;
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: v.title,
+              text: `${v.title} — ${config.appName} par dekhein`,
+              url: link
+            });
+          } catch (e) {}
+        } else {
+          copyTextFallback(link);
+          showToast("Video link copy ho gaya — ab kahin bhi share karein!");
+        }
+      });
       document.getElementById("modalDeleteBtn").addEventListener("click", () => {
         if (!activeVideoId) return;
+        idbDeleteVideo(activeVideoId);
+        if (localObjectUrls[activeVideoId]) {
+          URL.revokeObjectURL(localObjectUrls[activeVideoId]);
+          delete localObjectUrls[activeVideoId];
+        }
         videos = videos.filter(v => v.id !== activeVideoId);
         saveStore("vh_videos_v1", videos);
         closePlayer();
@@ -883,44 +992,53 @@
         showToast("Video delete ho gaya.");
       });
 
-      document.getElementById("vidThumbUrl").addEventListener("input", () => {
-        pendingThumbDataUrl = "";
-        document.getElementById("vidThumbFile").value = "";
-        updateThumbPreview();
+      document.getElementById("vidFile").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        const info = document.getElementById("vidFileInfo");
+        if (file) {
+          const mb = (file.size / (1024 * 1024)).toFixed(1);
+          info.textContent = `Selected: ${file.name} (${mb} MB)`;
+          info.classList.remove("hidden");
+        } else {
+          info.textContent = "";
+          info.classList.add("hidden");
+        }
       });
-      document.getElementById("vidUrl").addEventListener("input", updateThumbPreview);
+
       document.getElementById("vidThumbFile").addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         pendingThumbDataUrl = await compressImageFile(file);
         updateThumbPreview();
       });
+
       document.getElementById("clearThumbBtn").addEventListener("click", () => {
         pendingThumbDataUrl = "";
-        document.getElementById("vidThumbUrl").value = "";
         document.getElementById("vidThumbFile").value = "";
         updateThumbPreview();
       });
 
-      document.getElementById("addVideoForm").addEventListener("submit", e => {
+      document.getElementById("addVideoForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const title = document.getElementById("vidTitle").value.trim();
         const category = document.getElementById("vidCategory").value;
         const duration = document.getElementById("vidDuration").value.trim() || "01:30";
-        const url = document.getElementById("vidUrl").value.trim();
         const fileInput = document.getElementById("vidFile");
-        const thumbUrl = document.getElementById("vidThumbUrl").value.trim();
         const description = document.getElementById("vidDesc").value.trim();
+        const pickedVideo = fileInput.files && fileInput.files[0];
 
         if (!title) {
           showToast("Video title likhna zaroori hai.");
           return;
         }
+        if (!pickedVideo) {
+          showToast("Pehle phone se Video file chunein!");
+          return;
+        }
 
         const newId = "vid-" + Date.now();
-        if (fileInput.files && fileInput.files[0]) {
-          localObjectUrls[newId] = URL.createObjectURL(fileInput.files[0]);
-        }
+        localObjectUrls[newId] = URL.createObjectURL(pickedVideo);
+        const savedOk = await idbSaveVideo(newId, pickedVideo);
 
         videos.unshift({
           id: newId,
@@ -930,19 +1048,21 @@
           views: "Just added",
           date: "Today",
           theme: selectedTheme,
-          url,
-          thumbnail: pendingThumbDataUrl || thumbUrl || "",
+          url: "",
+          hasLocalFile: savedOk,
+          thumbnail: pendingThumbDataUrl || "",
           description
         });
         saveStore("vh_videos_v1", videos);
         pendingThumbDataUrl = "";
         e.target.reset();
+        document.getElementById("vidFileInfo").classList.add("hidden");
         updateThumbPreview();
         activeCategory = "All";
         renderCategories();
         renderVideos();
         switchView("home");
-        showToast("Naya video feed mein add ho gaya!");
+        showToast("Video & Cover save ho gaya — thumbnail par tap karke play karein!");
       });
 
       document.getElementById("resetDemoBtn").addEventListener("click", () => {
@@ -1015,6 +1135,14 @@
     bindEvents();
     switchView("home");
     if (window.lucide) lucide.createIcons();
+
+    // Auto-open shared video if link contains ?v=<id>
+    try {
+      const sharedId = new URLSearchParams(window.location.search).get("v");
+      if (sharedId && videos.some(v => v.id === sharedId)) {
+        openPlayer(sharedId);
+      }
+    } catch (e) {}
   </script>
 </body>
 </html>
