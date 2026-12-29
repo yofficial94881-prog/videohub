@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -136,6 +137,9 @@
         <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
 
+      <!-- Cloud Status Bar -->
+      <div id="cloudStatus" class="hidden mb-3 px-3.5 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-200 text-xs flex items-center gap-2"></div>
+
       <!-- Video Grid -->
       <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
@@ -194,6 +198,7 @@
             <input id="vidFile" type="file" accept="video/*" required
                    class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30 cursor-pointer" />
             <p id="vidFileInfo" class="hidden text-[11px] text-emerald-300 font-medium"></p>
+            <p class="text-[11px] text-slate-500">Max size: 50 MB per video (Free cloud plan). Upload hote hi sabhi Telegram users ise full watch kar payenge.</p>
           </div>
 
           <!-- Cover Image File Picker (NO LINK) -->
@@ -225,9 +230,9 @@
           </div>
 
           <div class="pt-1 flex items-center gap-3">
-            <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
-              <i data-lucide="check" class="w-4 h-4"></i>
-              Save to Video Feed
+            <button id="uploadSubmitBtn" type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              Upload Video (Live for All)
             </button>
             <button type="button" id="resetDemoBtn" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
               Reset Demo
@@ -416,6 +421,14 @@
       telegramUrl: "https://t.me/Full_Linnnk",
       adsterraSmartlink: "" // Yahan apna Adsterra Smart Direct Link paste karein
     };
+
+    // Supabase Cloud Config (sabhi Telegram/WhatsApp users ko videos dikhane ke liye)
+    const SUPABASE_URL = "https://anxfuukchojetmmfshzu.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_J9Gu6r39gjrL2dw3rlLFxg_k00DDnNC";
+    const SUPABASE_BUCKET = "videos";
+    const sbClient = (window.supabase && SUPABASE_URL && SUPABASE_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
 
     const THEMES = [
       { id: "indigo", label: "Indigo", bg: "from-indigo-600 via-violet-600 to-slate-900" },
@@ -921,6 +934,69 @@
       document.body.removeChild(ta);
     }
 
+    // Cloud helpers (Supabase)
+    function setCloudStatus(msg, isError = false) {
+      const el = document.getElementById("cloudStatus");
+      if (!el) return;
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+        return;
+      }
+      el.className = `mb-3 px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 border ${
+        isError
+          ? "bg-amber-500/10 border-amber-500/30 text-amber-200"
+          : "bg-indigo-500/10 border-indigo-500/30 text-indigo-200"
+      }`;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    async function loadCloudVideos() {
+      if (!sbClient) return;
+      try {
+        const { data, error } = await sbClient
+          .from("videos")
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (error) {
+          console.warn("Supabase load warning:", error);
+          setCloudStatus("Cloud setup baki hai — Supabase SQL Editor mein table/bucket SQL run karein.", true);
+          return;
+        }
+        setCloudStatus("");
+        if (Array.isArray(data) && data.length > 0) {
+          const cloudList = data.map(row => ({
+            id: String(row.id),
+            title: row.title || "Untitled Video",
+            category: row.category || "Trending",
+            duration: row.duration || "01:00",
+            views: row.views || "Public",
+            date: row.created_at ? new Date(row.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "New",
+            theme: row.theme || "indigo",
+            url: row.video_url || "",
+            thumbnail: row.thumbnail_url || "",
+            description: row.description || "",
+            isCloud: true,
+            videoPath: row.video_path || "",
+            thumbPath: row.thumb_path || ""
+          }));
+          // Show all cloud videos (replaces sample demo cards so viewers see your real videos)
+          videos = cloudList;
+          renderVideos();
+          // Re-check shared ?v=<id> link after cloud videos arrive
+          try {
+            const sharedId = new URLSearchParams(window.location.search).get("v");
+            if (sharedId && !activeVideoId && videos.some(v => v.id === sharedId)) {
+              openPlayer(sharedId);
+            }
+          } catch (e) {}
+        }
+      } catch (e) {
+        console.warn("Cloud fetch failed:", e);
+      }
+    }
+
     // Event bindings
     function bindEvents() {
       document.getElementById("brandBtn").addEventListener("click", () => switchView("home"));
@@ -978,8 +1054,18 @@
           showToast("Video link copy ho gaya — ab kahin bhi share karein!");
         }
       });
-      document.getElementById("modalDeleteBtn").addEventListener("click", () => {
+      document.getElementById("modalDeleteBtn").addEventListener("click", async () => {
         if (!activeVideoId) return;
+        const target = videos.find(v => v.id === activeVideoId);
+        if (target && target.isCloud && sbClient) {
+          try {
+            await sbClient.from("videos").delete().eq("id", target.id);
+            const toRemove = [target.videoPath, target.thumbPath].filter(Boolean);
+            if (toRemove.length) await sbClient.storage.from(SUPABASE_BUCKET).remove(toRemove);
+          } catch (e) {
+            console.warn("Cloud delete warning:", e);
+          }
+        }
         idbDeleteVideo(activeVideoId);
         if (localObjectUrls[activeVideoId]) {
           URL.revokeObjectURL(localObjectUrls[activeVideoId]);
@@ -1024,8 +1110,11 @@
         const category = document.getElementById("vidCategory").value;
         const duration = document.getElementById("vidDuration").value.trim() || "01:30";
         const fileInput = document.getElementById("vidFile");
+        const thumbInput = document.getElementById("vidThumbFile");
         const description = document.getElementById("vidDesc").value.trim();
         const pickedVideo = fileInput.files && fileInput.files[0];
+        const pickedThumb = thumbInput.files && thumbInput.files[0];
+        const btn = document.getElementById("uploadSubmitBtn");
 
         if (!title) {
           showToast("Video title likhna zaroori hai.");
@@ -1035,34 +1124,89 @@
           showToast("Pehle phone se Video file chunein!");
           return;
         }
+        if (pickedVideo.size > 50 * 1024 * 1024) {
+          showToast("Free plan mein max 50 MB video upload ho sakta hai.");
+          return;
+        }
 
-        const newId = "vid-" + Date.now();
-        localObjectUrls[newId] = URL.createObjectURL(pickedVideo);
-        const savedOk = await idbSaveVideo(newId, pickedVideo);
+        const originalBtnHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span>Uploading to Cloud...</span>';
 
-        videos.unshift({
-          id: newId,
-          title,
-          category,
-          duration,
-          views: "Just added",
-          date: "Today",
-          theme: selectedTheme,
-          url: "",
-          hasLocalFile: savedOk,
-          thumbnail: pendingThumbDataUrl || "",
-          description
-        });
-        saveStore("vh_videos_v1", videos);
-        pendingThumbDataUrl = "";
-        e.target.reset();
-        document.getElementById("vidFileInfo").classList.add("hidden");
-        updateThumbPreview();
-        activeCategory = "All";
-        renderCategories();
-        renderVideos();
-        switchView("home");
-        showToast("Video & Cover save ho gaya — thumbnail par tap karke play karein!");
+        try {
+          if (!sbClient) throw new Error("Cloud client ready nahi hai.");
+
+          const stamp = Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+          const vidExt = (pickedVideo.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+          const videoPath = `vid/${stamp}.${vidExt}`;
+
+          // 1. Upload video file to Supabase Storage
+          const { error: vidErr } = await sbClient.storage
+            .from(SUPABASE_BUCKET)
+            .upload(videoPath, pickedVideo, {
+              cacheControl: "3600",
+              contentType: pickedVideo.type || "video/mp4",
+              upsert: false
+            });
+          if (vidErr) throw vidErr;
+
+          const { data: vidPub } = sbClient.storage.from(SUPABASE_BUCKET).getPublicUrl(videoPath);
+          const videoUrl = vidPub.publicUrl;
+
+          // 2. Upload cover thumbnail if selected
+          let thumbnailUrl = "";
+          let thumbPath = "";
+          if (pickedThumb || pendingThumbDataUrl) {
+            let thumbBlob = pickedThumb;
+            if (pendingThumbDataUrl) {
+              const resp = await fetch(pendingThumbDataUrl);
+              thumbBlob = await resp.blob();
+            }
+            thumbPath = `thumb/${stamp}.jpg`;
+            const { error: thErr } = await sbClient.storage
+              .from(SUPABASE_BUCKET)
+              .upload(thumbPath, thumbBlob, {
+                cacheControl: "3600",
+                contentType: "image/jpeg",
+                upsert: false
+              });
+            if (!thErr) {
+              const { data: thPub } = sbClient.storage.from(SUPABASE_BUCKET).getPublicUrl(thumbPath);
+              thumbnailUrl = thPub.publicUrl;
+            }
+          }
+
+          // 3. Save video record to Supabase DB so EVERY user sees it
+          const { error: dbErr } = await sbClient.from("videos").insert({
+            title,
+            category,
+            duration,
+            description,
+            theme: selectedTheme,
+            video_url: videoUrl,
+            thumbnail_url: thumbnailUrl,
+            video_path: videoPath,
+            thumb_path: thumbPath
+          });
+          if (dbErr) throw dbErr;
+
+          pendingThumbDataUrl = "";
+          e.target.reset();
+          document.getElementById("vidFileInfo").classList.add("hidden");
+          updateThumbPreview();
+          activeCategory = "All";
+          renderCategories();
+          await loadCloudVideos();
+          switchView("home");
+          showToast("Video live upload ho gaya — ab sabhi log dekh sakte hain!");
+        } catch (err) {
+          console.error("Upload failed:", err);
+          showToast("Upload fail: " + (err.message || "Supabase SQL setup check karein."));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = originalBtnHtml;
+          if (window.lucide) lucide.createIcons();
+        }
       });
 
       document.getElementById("resetDemoBtn").addEventListener("click", () => {
@@ -1134,6 +1278,7 @@
     renderChecklist();
     bindEvents();
     switchView("home");
+    loadCloudVideos();
     if (window.lucide) lucide.createIcons();
 
     // Auto-open shared video if link contains ?v=<id>
