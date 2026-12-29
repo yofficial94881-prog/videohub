@@ -366,7 +366,7 @@
 
   <!-- Video Player Modal -->
   <div id="playerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full sm:max-w-2xl bg-[#11151f] border border-slate-800 sm:rounded-2xl rounded-t-2xl overflow-hidden max-h-[92vh] flex flex-col animate-fade">
+    <div class="w-full sm:max-w-2xl bg-[#11151f] border border-slate-800 sm:rounded-2xl rounded-t-2xl overflow-hidden max-h-[95vh] flex flex-col animate-fade">
       <!-- Modal Header -->
       <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -381,16 +381,22 @@
       <!-- Modal Scroll Body -->
       <div class="overflow-y-auto flex-1">
         <!-- Player Container -->
-        <div id="playerContainer" class="aspect-video w-full bg-black flex items-center justify-center relative"></div>
+        <div id="playerContainer" class="relative w-full aspect-video min-h-[240px] bg-black overflow-hidden"></div>
 
         <!-- Actions & Info -->
         <div class="p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span id="modalMeta" class="flex items-center gap-2"></span>
-            <button id="modalDeleteBtn" type="button" class="text-rose-400 hover:text-rose-300 text-xs font-medium flex items-center gap-1">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              Delete
-            </button>
+            <div class="flex items-center gap-3">
+              <button id="modalFullscreenBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+                Full Screen
+              </button>
+              <button id="modalDeleteBtn" type="button" class="text-rose-400 hover:text-rose-300 text-xs font-medium flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                Delete
+              </button>
+            </div>
           </div>
 
           <p id="modalDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
@@ -843,9 +849,9 @@
         const vidEl = container.querySelector("video");
         if (vidEl) vidEl.play().catch(() => {});
       } else if (ytEmbed) {
-        container.innerHTML = `<iframe src="${ytEmbed}" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+        container.innerHTML = `<iframe src="${ytEmbed}" class="block w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>`;
       } else if (gdEmbed) {
-        container.innerHTML = `<iframe src="${gdEmbed}" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        container.innerHTML = `<iframe src="${gdEmbed}" class="block w-full h-full border-0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>`;
       } else if (v.url && v.url.startsWith("http")) {
         container.innerHTML = `<video src="${escapeHtml(v.url)}" ${posterAttr} controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>`;
         const vidEl = container.querySelector("video");
@@ -1042,6 +1048,27 @@
       });
       document.addEventListener("keydown", e => {
         if (e.key === "Escape") closePlayer();
+      });
+
+      document.getElementById("modalFullscreenBtn").addEventListener("click", () => {
+        const container = document.getElementById("playerContainer");
+        const target = container.querySelector("video") || container.querySelector("iframe") || container;
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+          return;
+        }
+        const reqFs = target.requestFullscreen || target.webkitRequestFullscreen || target.mozRequestFullScreen || target.msRequestFullscreen || container.requestFullscreen;
+        if (reqFs) {
+          Promise.resolve(reqFs.call(target)).then(() => {
+            if (screen.orientation && screen.orientation.lock) {
+              screen.orientation.lock("landscape").catch(() => {});
+            }
+          }).catch(() => {
+            showToast("Video ke right corner icon se Full Screen karein.");
+          });
+        } else {
+          showToast("Video ke right corner icon se Full Screen karein.");
+        }
       });
 
       document.getElementById("modalSmartlinkBtn").addEventListener("click", triggerSmartlink);
