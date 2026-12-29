@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoHub — Free Video App + Telegram + Adsterra</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- =====================================================================
+       ADSTERRA POPUNDER / SOCIAL BAR SCRIPT YAHAN PASTE KAREIN (OPTIONAL)
+       Jab Adsterra website approve ho jaye, apna Popunder ya Social Bar
+       <script> code neeche wali line ke baad paste karein:
+       ===================================================================== -->
+  <!-- PASTE_ADSTERRA_POPUNDER_OR_SOCIALBAR_SCRIPT_HERE -->
+
+  <style>
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #0b0d13;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .glass {
+      background: rgba(17, 21, 31, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-left shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i data-lucide="play" class="w-4 h-4 text-white fill-white ml-0.5"></i>
+        </div>
+        <span id="headerAppName" class="font-bold text-base tracking-tight text-white">VideoHub</span>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-900/70 p-1 rounded-xl border border-slate-800">
+        <button data-nav="home" type="button" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Home</button>
+        <button data-nav="upload" type="button" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Add Video</button>
+        <button data-nav="setup" type="button" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Free Setup</button>
+      </nav>
+
+      <!-- Telegram CTA -->
+      <a id="headerTgBtn" href="https://t.me/your_channel_here" target="_blank" rel="noopener noreferrer"
+         class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition shrink-0 shadow-md shadow-sky-500/20">
+        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+        <span>Join Telegram</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5">
+
+    <!-- Top Adsterra Banner Slot -->
+    <div id="topAdSlot" class="mb-5 rounded-2xl border border-dashed border-amber-500/40 bg-amber-500/5 px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider shrink-0">Ad Slot</span>
+        <p class="text-xs text-amber-100/90 truncate">Adsterra Top Banner / Native Ad yahan dikhega (free hosting ke baad code paste karein).</p>
+      </div>
+      <button type="button" id="topAdSetupBtn" class="text-xs font-semibold text-amber-300 hover:text-amber-200 whitespace-nowrap underline underline-offset-2">Setup</button>
+      <!-- PASTE_ADSTERRA_TOP_BANNER_CODE_HERE -->
+    </div>
+
+    <!-- ======================= HOME VIEW ======================= -->
+    <section id="view-home" class="animate-fade">
+      <!-- Hero Mini Card -->
+      <div class="rounded-2xl bg-gradient-to-r from-indigo-600/20 via-purple-600/15 to-sky-500/20 border border-slate-800 p-4 sm:p-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-white leading-snug">Watch Latest Videos &amp; Join Telegram</h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Mobile-friendly video hub ready for free hosting (GitHub Pages / Cloudflare / Netlify) with Adsterra slots.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="heroUploadBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            Add Video
+          </button>
+          <button id="heroSmartlinkBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            Watch Special
+          </button>
+        </div>
+      </div>
+
+      <!-- Search + Categories -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" placeholder="Search videos..."
+                 class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
+        </div>
+        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <!-- Video Grid -->
+      <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-14 px-4 rounded-2xl border border-slate-800 bg-slate-900/40">
+        <i data-lucide="video-off" class="w-10 h-10 text-slate-500 mx-auto mb-3"></i>
+        <p class="text-sm font-medium text-slate-300">Koi video nahi mila</p>
+        <p class="text-xs text-slate-500 mt-1">Search clear karein ya "Add Video" tab se naya video jodein.</p>
+      </div>
+    </section>
+
+    <!-- ======================= UPLOAD / ADD VIDEO VIEW ======================= -->
+    <section id="view-upload" class="hidden animate-fade">
+      <div class="max-w-2xl mx-auto rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-1">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+            <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Naya Video Add Karein</h2>
+            <p class="text-xs text-slate-400">Preview ke liye phone/PC se video chunein ya direct MP4 / YouTube link dalein.</p>
+          </div>
+        </div>
+
+        <form id="addVideoForm" class="mt-5 space-y-4">
+          <div>
+            <label for="vidTitle" class="block text-xs font-medium text-slate-300 mb-1.5">Video Title *</label>
+            <input id="vidTitle" type="text" required placeholder="e.g. Funny Desi Dog Vlog #12"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="vidCategory" class="block text-xs font-medium text-slate-300 mb-1.5">Category</label>
+              <select id="vidCategory"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <option value="Trending">Trending</option>
+                <option value="Comedy">Comedy</option>
+                <option value="Vlog">Vlog</option>
+                <option value="Tech">Tech</option>
+              </select>
+            </div>
+            <div>
+              <label for="vidDuration" class="block text-xs font-medium text-slate-300 mb-1.5">Duration (e.g. 03:45)</label>
+              <input id="vidDuration" type="text" placeholder="02:30"
+                     class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="vidUrl" class="block text-xs font-medium text-slate-300 mb-1.5">Video URL (YouTube / Direct MP4 link)</label>
+            <input id="vidUrl" type="url" placeholder="https://www.youtube.com/watch?v=... ya https://example.com/video.mp4"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label for="vidFile" class="block text-xs font-medium text-slate-300 mb-1.5">Ya device se Video select karein (sirf local preview)</label>
+            <input id="vidFile" type="file" accept="video/*"
+                   class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer" />
+            <p class="text-[11px] text-slate-500 mt-1">Free static hosting mein badi video files seedha upload nahi hoti—YouTube unlisted, Archive.org, ya Cloudflare/Bunny link paste karna best rehta hai.</p>
+          </div>
+
+          <div>
+            <label for="vidDesc" class="block text-xs font-medium text-slate-300 mb-1.5">Short Description</label>
+            <textarea id="vidDesc" rows="2" placeholder="Video ke baare mein 1-2 line likhein..."
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Card Color Theme</label>
+            <div id="themePicker" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="pt-1 flex items-center gap-3">
+            <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              Save to Video Feed
+            </button>
+            <button type="button" id="resetDemoBtn" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
+              Reset Demo
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ======================= FREE SETUP & ADSTERRA VIEW ======================= -->
+    <section id="view-setup" class="hidden animate-fade space-y-5">
+      <!-- Live Config Form -->
+      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6">
+        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5 text-indigo-400"></i>
+          Apna Channel &amp; Adsterra Link Set Karein
+        </h2>
+        <p class="text-xs text-slate-400 mt-1">Neeche apni details daal kar live test karein, phir generated config copy karke apni hosted HTML file mein paste kar dein.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          <div>
+            <label for="cfgAppName" class="block text-xs font-medium text-slate-300 mb-1.5">App Name</label>
+            <input id="cfgAppName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="cfgTelegram" class="block text-xs font-medium text-slate-300 mb-1.5">Telegram Channel URL</label>
+            <input id="cfgTelegram" type="url" placeholder="https://t.me/your_channel" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="cfgSmartlink" class="block text-xs font-medium text-slate-300 mb-1.5">Adsterra Smart Direct Link</label>
+            <input id="cfgSmartlink" type="url" placeholder="https://www.effectivegatecpm.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button id="saveConfigBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            Apply &amp; Preview Live
+          </button>
+          <button id="copyConfigBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copy CONFIG Code
+          </button>
+        </div>
+      </div>
+
+      <!-- Free Hosting Checklist -->
+      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="rocket" class="w-5 h-5 text-emerald-400"></i>
+              100% Free Launch Checklist
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Bina paisa kharch kiye live karne ke 4 simple steps:</p>
+          </div>
+          <span id="checklistProgress" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold shrink-0">0/4 Done</span>
+        </div>
+
+        <div id="checklistItems" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Policy Warning Box -->
+      <div class="rounded-2xl bg-rose-500/10 border border-rose-500/30 p-4 flex items-start gap-3">
+        <i data-lucide="shield-alert" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+        <div>
+          <p class="text-sm font-semibold text-rose-200">Account Ban Se Bachne Ka Rule</p>
+          <p class="text-xs text-rose-100/80 mt-1 leading-relaxed">
+            Telegram par sirf apni <strong>hosted website/app ka link</strong> share karein—raw Adsterra Direct Link seedha spam na karein. Aur bot/fake views ya paid clicks bilkul mat bhejein, warna Adsterra account permanently suspend ho sakta hai.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Adsterra Banner Slot -->
+  <div class="max-w-5xl mx-auto px-4 mt-6">
+    <div class="rounded-2xl border border-dashed border-slate-700 bg-slate-900/50 px-4 py-3 text-center">
+      <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Adsterra Bottom Native Banner Slot</p>
+      <p class="text-[11px] text-slate-500 mt-0.5">Free site host karne ke baad Native Banner script yahan paste karein.</p>
+      <!-- PASTE_ADSTERRA_BOTTOM_BANNER_CODE_HERE -->
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-800">
+    <div class="grid grid-cols-4 h-16">
+      <button data-nav="home" type="button" class="nav-btn-mob flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span>Home</span>
+      </button>
+      <button data-nav="upload" type="button" class="nav-btn-mob flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
+        <i data-lucide="plus-square" class="w-5 h-5"></i>
+        <span>Upload</span>
+      </button>
+      <a id="mobTgBtn" href="https://t.me/your_channel_here" target="_blank" rel="noopener noreferrer"
+         class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-sky-400">
+        <i data-lucide="send" class="w-5 h-5"></i>
+        <span>Telegram</span>
+      </a>
+      <button data-nav="setup" type="button" class="nav-btn-mob flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+        <span>Setup</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Video Player Modal -->
+  <div id="playerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-2xl bg-[#11151f] border border-slate-800 sm:rounded-2xl rounded-t-2xl overflow-hidden max-h-[92vh] flex flex-col animate-fade">
+      <!-- Modal Header -->
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span id="modalCategory" class="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Trending</span>
+          <h3 id="modalTitle" class="text-sm sm:text-base font-bold text-white truncate">Video Title</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Scroll Body -->
+      <div class="overflow-y-auto flex-1">
+        <!-- Player Container -->
+        <div id="playerContainer" class="aspect-video w-full bg-black flex items-center justify-center relative"></div>
+
+        <!-- Actions & Info -->
+        <div class="p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span id="modalMeta" class="flex items-center gap-2"></span>
+            <button id="modalDeleteBtn" type="button" class="text-rose-400 hover:text-rose-300 text-xs font-medium flex items-center gap-1">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              Delete
+            </button>
+          </div>
+
+          <p id="modalDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+
+          <!-- Primary Monetization & Telegram Share Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="modalSmartlinkBtn" type="button"
+                    class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Download / Watch HD</span>
+            </button>
+            <a id="modalTgShareBtn" href="#" target="_blank" rel="noopener noreferrer"
+               class="py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Share on Telegram</span>
+            </a>
+          </div>
+
+          <!-- In-Player Adsterra Slot -->
+          <div class="rounded-xl border border-dashed border-amber-500/40 bg-amber-500/5 px-3.5 py-2.5 text-center">
+            <p class="text-[10px] font-bold text-amber-300 uppercase tracking-wider">Adsterra In-Player Banner Slot</p>
+            <p class="text-[11px] text-amber-100/75 mt-0.5">Video ke neeche high-CTR banner code yahan lagayein.</p>
+            <!-- PASTE_ADSTERRA_PLAYER_BANNER_CODE_HERE -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-white text-xs font-medium shadow-xl whitespace-nowrap"></div>
+
+  <script>
+    // =========================================================================
+    //  EASY CONFIG — FREE HOSTING PAR SIRF YEH 3 LINES BADLEIN
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      appName: "VideoHub",
+      telegramUrl: "https://t.me/your_channel_here",
+      adsterraSmartlink: "" // Yahan apna Adsterra Smart Direct Link paste karein
+    };
+
+    const THEMES = [
+      { id: "indigo", label: "Indigo", bg: "from-indigo-600 via-violet-600 to-slate-900" },
+      { id: "rose", label: "Rose", bg: "from-rose-500 via-orange-500 to-slate-900" },
+      { id: "emerald", label: "Emerald", bg: "from-emerald-500 via-teal-600 to-slate-900" },
+      { id: "sky", label: "Sky", bg: "from-sky-500 via-blue-600 to-slate-900" },
+      { id: "amber", label: "Amber", bg: "from-amber-500 via-red-500 to-slate-900" }
+    ];
+
+    const DEMO_VIDEOS = [
+      {
+        id: "vid-1",
+        title: "Desi Dog Comedy Short — Viral Reel Demo",
+        category: "Comedy",
+        duration: "00:58",
+        views: "1.2K views",
+        date: "Sample",
+        theme: "amber",
+        url: "",
+        description: "Sample comedy video card. 'Add Video' tab se apna YouTube ya direct MP4 video link add karke live play kar sakte hain."
+      },
+      {
+        id: "vid-2",
+        title: "Free Video Website Setup Guide (No Domain)",
+        category: "Tech",
+        duration: "04:12",
+        views: "860 views",
+        date: "Sample",
+        theme: "sky",
+        url: "",
+        description: "Is file ko GitHub Pages, Netlify Drop, ya Cloudflare Pages par 2 minute mein bilkul free host karein."
+      },
+      {
+        id: "vid-3",
+        title: "Morning Street Vlog — Trending Episode",
+        category: "Vlog",
+        duration: "03:20",
+        views: "2.4K views",
+        date: "Sample",
+        theme: "rose",
+        url: "",
+        description: "Apne vlog videos yahan embed karein aur Telegram channel se real viewers bhejein."
+      },
+      {
+        id: "vid-4",
+        title: "Top Tips: Adsterra Safe Earning Setup",
+        category: "Trending",
+        duration: "05:05",
+        views: "3.1K views",
+        date: "Sample",
+        theme: "emerald",
+        url: "",
+        description: "Real human traffic, smartlink button placement, aur Native Banner setup ki jankari."
+      }
+    ];
+
+    const CHECKLIST_STEPS = [
+      { id: "step-1", title: "1. Video Upload Karein", desc: "Apna video YouTube (Unlisted/Public), Archive.org, ya kisi free video host par upload karke link copy karein." },
+      { id: "step-2", title: "2. Free Hosting Par Dalein", desc: "Is HTML file ka naam index.html rakhein aur GitHub Pages, Netlify Drop, ya Cloudflare Pages par free publish karein." },
+      { id: "step-3", title: "3. Adsterra Approval Lein", desc: "Adsterra mein apni free site URL add karein, approve hone ke baad Smartlink & Banner code paste karein." },
+      { id: "step-4", title: "4. Telegram Channel Se Share Karein", desc: "Telegram channel mein video teaser ke saath apni live site ka link share karein (sirf real traffic)." }
+    ];
+
+    // Safe localStorage helpers
+    function loadStore(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function saveStore(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Ignore storage errors in restricted previews
+      }
+    }
+
+    // State
+    let config = loadStore("vh_config_v1", { ...DEFAULT_CONFIG });
+    let videos = loadStore("vh_videos_v1", [...DEMO_VIDEOS]);
+    let checklist = loadStore("vh_checklist_v1", {});
+    let activeCategory = "All";
+    let searchQuery = "";
+    let selectedTheme = "indigo";
+    let activeVideoId = null;
+    let activeView = "home";
+    const localObjectUrls = {}; // session-only blob URLs for picked local video files
+
+    // Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getThemeBg(themeId) {
+      const t = THEMES.find(x => x.id === themeId);
+      return t ? t.bg : THEMES[0].bg;
+    }
+
+    function getYouTubeEmbedUrl(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? `https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0` : null;
+    }
+
+    function triggerSmartlink() {
+      const link = (config.adsterraSmartlink || "").trim();
+      if (link && link.startsWith("https://")) {
+        window.open(link, "_blank", "noopener,noreferrer");
+      } else {
+        showToast("Pehle 'Setup' tab mein apna Adsterra Smartlink URL dalein!");
+        switchView("setup");
+      }
+    }
+
+    function applyConfigToUI() {
+      document.title = `${config.appName || "VideoHub"} — Video Hub`;
+      document.getElementById("headerAppName").textContent = config.appName || "VideoHub";
+      const tgHref = config.telegramUrl && config.telegramUrl.startsWith("http")
+        ? config.telegramUrl
+        : "https://t.me/your_channel_here";
+      document.getElementById("headerTgBtn").href = tgHref;
+      document.getElementById("mobTgBtn").href = tgHref;
+
+      document.getElementById("cfgAppName").value = config.appName || "";
+      document.getElementById("cfgTelegram").value = config.telegramUrl || "";
+      document.getElementById("cfgSmartlink").value = config.adsterraSmartlink || "";
+    }
+
+    function switchView(view) {
+      activeView = view;
+      ["home", "upload", "setup"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== view);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const isActive = btn.dataset.nav === view;
+        btn.className = `nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition ${
+          isActive ? "bg-indigo-500 text-white shadow" : "text-slate-300 hover:text-white hover:bg-slate-800"
+        }`;
+      });
+      document.querySelectorAll(".nav-btn-mob").forEach(btn => {
+        const isActive = btn.dataset.nav === view;
+        btn.className = `nav-btn-mob flex flex-col items-center justify-center gap-1 text-[11px] font-medium ${
+          isActive ? "text-indigo-400" : "text-slate-400"
+        }`;
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderCategories() {
+      const cats = ["All", "Trending", "Comedy", "Vlog", "Tech"];
+      const container = document.getElementById("categoryPills");
+      container.innerHTML = cats.map(cat => {
+        const active = cat === activeCategory;
+        return `<button type="button" data-cat="${cat}"
+          class="cat-pill px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition border ${
+            active
+              ? "bg-indigo-500 border-indigo-400 text-white"
+              : "bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700"
+          }">${cat}</button>`;
+      }).join("");
+      container.querySelectorAll(".cat-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderVideos();
+        });
+      });
+    }
+
+    function renderVideos() {
+      const grid = document.getElementById("videoGrid");
+      const empty = document.getElementById("emptyState");
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = videos.filter(v => {
+        const matchCat = activeCategory === "All" || v.category === activeCategory;
+        const matchQ = !q || v.title.toLowerCase().includes(q) || (v.description || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map(v => {
+        const bg = getThemeBg(v.theme);
+        const hasSource = Boolean(localObjectUrls[v.id] || v.url);
+        return `
+          <article data-vid-id="${escapeHtml(v.id)}" class="vid-card card-hover cursor-pointer rounded-2xl bg-slate-900/80 border border-slate-800 overflow-hidden flex flex-col">
+            <div class="relative aspect-video bg-gradient-to-br ${bg} flex items-center justify-center p-4">
+              <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-sm border border-white/25 flex items-center justify-center text-white shadow-lg">
+                <i data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i>
+              </div>
+              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/50 backdrop-blur-sm text-[10px] font-semibold text-white">
+                ${escapeHtml(v.category)}
+              </span>
+              <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/70 text-[11px] font-semibold text-white">
+                ${escapeHtml(v.duration || "01:00")}
+              </span>
+              ${hasSource ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-emerald-500/90 text-[10px] font-bold text-white">Playable</span>` : ""}
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+              <h3 class="text-sm font-semibold text-white leading-snug line-clamp-2">${escapeHtml(v.title)}</h3>
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>${escapeHtml(v.views || "New")}</span>
+                <span class="text-indigo-400 font-medium flex items-center gap-1">
+                  Watch <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".vid-card").forEach(card => {
+        card.addEventListener("click", () => openPlayer(card.dataset.vidId));
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openPlayer(id) {
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      activeVideoId = id;
+
+      document.getElementById("modalCategory").textContent = v.category;
+      document.getElementById("modalTitle").textContent = v.title;
+      document.getElementById("modalDesc").textContent = v.description || "Telegram channel join karein aur daily naye videos dekhein.";
+      document.getElementById("modalMeta").innerHTML = `<span>${escapeHtml(v.views || "New")}</span><span>•</span><span>${escapeHtml(v.duration || "01:00")}</span><span>•</span><span>${escapeHtml(v.date || "Just now")}</span>`;
+
+      // Telegram share URL
+      const shareText = encodeURIComponent(`${v.title} — Watch here on ${config.appName}`);
+      const shareUrl = encodeURIComponent(window.location.href.startsWith("http") ? window.location.href : config.telegramUrl);
+      document.getElementById("modalTgShareBtn").href = `https://t.me/share/url?url=${shareUrl}&text=${shareText}`;
+
+      // Render player
+      const container = document.getElementById("playerContainer");
+      const blobSrc = localObjectUrls[v.id];
+      const ytEmbed = getYouTubeEmbedUrl(v.url);
+
+      if (blobSrc) {
+        container.innerHTML = `<video src="${blobSrc}" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>`;
+      } else if (ytEmbed) {
+        container.innerHTML = `<iframe src="${ytEmbed}" class="w-full h-full border-0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+      } else if (v.url && /\.(mp4|webm|ogg)(\?.*)?$/i.test(v.url)) {
+        container.innerHTML = `<video src="${escapeHtml(v.url)}" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>`;
+      } else {
+        const bg = getThemeBg(v.theme);
+        container.innerHTML = `
+          <div class="w-full h-full bg-gradient-to-br ${bg} flex flex-col items-center justify-center text-center p-6">
+            <div class="w-14 h-14 rounded-full bg-black/40 border border-white/25 flex items-center justify-center mb-3">
+              <i data-lucide="film" class="w-7 h-7 text-white"></i>
+            </div>
+            <p class="text-sm font-semibold text-white">Demo Preview Card</p>
+            <p class="text-xs text-white/80 mt-1 max-w-xs">Isme video chalane ke liye 'Add Video' tab se apna YouTube link, direct MP4 URL, ya phone ka video select karein.</p>
+          </div>
+        `;
+      }
+
+      document.getElementById("playerModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closePlayer() {
+      document.getElementById("playerModal").classList.add("hidden");
+      document.getElementById("playerContainer").innerHTML = "";
+      activeVideoId = null;
+    }
+
+    function renderThemePicker() {
+      const box = document.getElementById("themePicker");
+      box.innerHTML = THEMES.map(t => {
+        const active = t.id === selectedTheme;
+        return `<button type="button" data-theme="${t.id}"
+          class="theme-opt px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r ${t.bg} text-white border-2 transition ${
+            active ? "border-white scale-105" : "border-transparent opacity-75 hover:opacity-100"
+          }">${t.label}</button>`;
+      }).join("");
+      box.querySelectorAll(".theme-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedTheme = btn.dataset.theme;
+          renderThemePicker();
+        });
+      });
+    }
+
+    function renderChecklist() {
+      const list = document.getElementById("checklistItems");
+      let doneCount = 0;
+      list.innerHTML = CHECKLIST_STEPS.map(s => {
+        const checked = Boolean(checklist[s.id]);
+        if (checked) doneCount++;
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${
+            checked ? "bg-emerald-500/10 border-emerald-500/30" : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
+          }">
+            <input type="checkbox" data-step="${s.id}" ${checked ? "checked" : ""}
+                   class="step-check mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-semibold ${checked ? "text-emerald-300 line-through" : "text-white"}">${s.title}</p>
+              <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">${s.desc}</p>
+            </div>
+          </label>
+        `;
+      }).join("");
+      document.getElementById("checklistProgress").textContent = `${doneCount}/${CHECKLIST_STEPS.length} Done`;
+
+      list.querySelectorAll(".step-check").forEach(chk => {
+        chk.addEventListener("change", () => {
+          checklist[chk.dataset.step] = chk.checked;
+          saveStore("vh_checklist_v1", checklist);
+          renderChecklist();
+        });
+      });
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast("CONFIG code copy ho gaya!"),
+          () => fallbackExec(text)
+        );
+      } else {
+        fallbackExec(text);
+      }
+    }
+    function fallbackExec(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("CONFIG code copy ho gaya!");
+      } catch (e) {
+        showToast("Copy fail hua — manual copy karein.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Event bindings
+    function bindEvents() {
+      document.getElementById("brandBtn").addEventListener("click", () => switchView("home"));
+      document.getElementById("topAdSetupBtn").addEventListener("click", () => switchView("setup"));
+      document.getElementById("heroUploadBtn").addEventListener("click", () => switchView("upload"));
+      document.getElementById("heroSmartlinkBtn").addEventListener("click", triggerSmartlink);
+
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.addEventListener("click", () => switchView(btn.dataset.nav));
+      });
+
+      document.getElementById("searchInput").addEventListener("input", e => {
+        searchQuery = e.target.value;
+        renderVideos();
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", closePlayer);
+      document.getElementById("playerModal").addEventListener("click", e => {
+        if (e.target.id === "playerModal") closePlayer();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closePlayer();
+      });
+
+      document.getElementById("modalSmartlinkBtn").addEventListener("click", triggerSmartlink);
+      document.getElementById("modalDeleteBtn").addEventListener("click", () => {
+        if (!activeVideoId) return;
+        videos = videos.filter(v => v.id !== activeVideoId);
+        saveStore("vh_videos_v1", videos);
+        closePlayer();
+        renderVideos();
+        showToast("Video delete ho gaya.");
+      });
+
+      document.getElementById("addVideoForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const title = document.getElementById("vidTitle").value.trim();
+        const category = document.getElementById("vidCategory").value;
+        const duration = document.getElementById("vidDuration").value.trim() || "01:30";
+        const url = document.getElementById("vidUrl").value.trim();
+        const fileInput = document.getElementById("vidFile");
+        const description = document.getElementById("vidDesc").value.trim();
+
+        if (!title) {
+          showToast("Video title likhna zaroori hai.");
+          return;
+        }
+
+        const newId = "vid-" + Date.now();
+        if (fileInput.files && fileInput.files[0]) {
+          localObjectUrls[newId] = URL.createObjectURL(fileInput.files[0]);
+        }
+
+        videos.unshift({
+          id: newId,
+          title,
+          category,
+          duration,
+          views: "Just added",
+          date: "Today",
+          theme: selectedTheme,
+          url,
+          description
+        });
+        saveStore("vh_videos_v1", videos);
+        e.target.reset();
+        activeCategory = "All";
+        renderCategories();
+        renderVideos();
+        switchView("home");
+        showToast("Naya video feed mein add ho gaya!");
+      });
+
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        videos = [...DEMO_VIDEOS];
+        saveStore("vh_videos_v1", videos);
+        activeCategory = "All";
+        searchQuery = "";
+        document.getElementById("searchInput").value = "";
+        renderCategories();
+        renderVideos();
+        switchView("home");
+        showToast("Demo videos reset ho gaye.");
+      });
+
+      document.getElementById("saveConfigBtn").addEventListener("click", () => {
+        config = {
+          appName: document.getElementById("cfgAppName").value.trim() || "VideoHub",
+          telegramUrl: document.getElementById("cfgTelegram").value.trim() || "https://t.me/your_channel_here",
+          adsterraSmartlink: document.getElementById("cfgSmartlink").value.trim()
+        };
+        saveStore("vh_config_v1", config);
+        applyConfigToUI();
+        showToast("Settings live apply ho gayi!");
+      });
+
+      document.getElementById("copyConfigBtn").addEventListener("click", () => {
+        const snippet = `const DEFAULT_CONFIG = {\n  appName: ${JSON.stringify(document.getElementById("cfgAppName").value.trim() || "VideoHub")},\n  telegramUrl: ${JSON.stringify(document.getElementById("cfgTelegram").value.trim() || "https://t.me/your_channel_here")},\n  adsterraSmartlink: ${JSON.stringify(document.getElementById("cfgSmartlink").value.trim())}\n};`;
+        copyTextFallback(snippet);
+      });
+    }
+
+    // Init
+    applyConfigToUI();
+    renderCategories();
+    renderThemePicker();
+    renderVideos();
+    renderChecklist();
+    bindEvents();
+    switchView("home");
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
